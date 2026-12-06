@@ -3371,3 +3371,54 @@ body.dialog-open {
 #galleryGrid:not(.is-expanded) .gallery-item.is-extra {
   display: none;
 }
+
+/* Project case study: figure and external link */
+.project-figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.project-figure img {
+  width: 100%;
+  height: auto;
+}
+
+.project-figure figcaption {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-solid);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.project-link {
+  justify-self: start;
+}
+
+/* Featured projects take two columns; dense flow keeps the grid gap-free. */
+.project-grid {
+  grid-auto-flow: dense;
+}
+
+.project-card.is-featured {
+  grid-column: span 2;
+}
+
+.project-card.is-featured .project-title {
+  max-width: 70%;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+}
+
+@media (max-width: 720px) {
+  .project-card.is-featured {
+    grid-column: auto;
+  }
+
+  .project-card.is-featured .project-title {
+    max-width: 92%;
+  }
+}

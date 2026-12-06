@@ -140,6 +140,7 @@ const projects = [
     title: "Finding Sensor Positions for Self-Driving Cars",
     category: "Master's Thesis · DLR & Hochschule Coburg",
     cover: "Thesis",
+    featured: true,
     period: "Apr – Oct 2026",
     hue: 356,
     officialTitle:
@@ -162,6 +163,43 @@ const projects = [
     outcome:
       "About 59–75% of all sensors could be placed on existing poles, greatly reducing the need for new infrastructure and its cost.",
     tags: ["Python", "GeoPandas", "Shapely", "Pandas", "QGIS", "OpenStreetMap"],
+  },
+  {
+    title: "Traffic Sign Classifier: From CNN to Real-World Testing",
+    category: "Deep Learning · Computer Vision",
+    cover: "CNN",
+    featured: true,
+    period: "2026",
+    hue: 358,
+    summary:
+      "A PyTorch traffic sign classifier: a CNN built from scratch versus a fine-tuned ResNet18, then stress-tested on real street photos from other countries.",
+    stats: [
+      ["98.19%", "test accuracy, my CNN (2.2 MB, 0.7 ms per image)"],
+      ["98.74%", "test accuracy, fine-tuned ResNet18"],
+      ["1,409", "real-world street signs used to test robustness"],
+    ],
+    problem:
+      "A self-driving car must turn a camera crop of a sign into the right meaning, such as \"Stop\" or \"Speed limit 60\". High benchmark accuracy is easy to report, but the real question is whether a model still works on signs from other countries, cameras, and lighting conditions.",
+    approach: [
+      "Explored the GTSRB dataset (39,209 training and 12,630 test images, 43 classes) and found class imbalance, small and dark images, and repeated frames of the same sign.",
+      "Split training and validation data by sign track instead of randomly, to prevent data leakage between near-identical frames.",
+      "Built a CNN from scratch (549,547 parameters) and improved it through controlled experiments, changing one factor at a time: augmentation, BatchNorm, weighted sampling, and training length.",
+      "Fine-tuned an ImageNet-pretrained ResNet18 and compared accuracy, model size, and CPU speed.",
+      "Tested both models on 1,409 real street signs from the Mapillary dataset, plus 349 sign types they had never seen.",
+      "Used Grad-CAM heat maps to see which parts of a sign each model relies on.",
+    ],
+    outcome:
+      "The best CNN halved its mistakes (452 → 229) to reach 98.19%, while ResNet18 reached 98.74% but is 20× larger and about 17× slower on a CPU. On real-world photos, accuracy dropped to 85.5% and 89.4%: different fonts fooled the models, and they were overconfident on unknown signs. The key lesson: high test accuracy does not guarantee real-world reliability.",
+    figure: {
+      src: "Images/projects/gtsrb-gradcam.jpg",
+      caption:
+        "Grad-CAM on GTSRB test images: the original sign, where my CNN looks, and where ResNet18 looks (red = most important).",
+    },
+    link: {
+      href: "https://github.com/Aatz07/gtsrb-traffic-sign-classifier",
+      label: "View code on GitHub",
+    },
+    tags: ["PyTorch", "CNN", "ResNet18", "Transfer Learning", "Grad-CAM", "Computer Vision"],
   },
   {
     title: "Group Start Platooning for Commuters",
@@ -281,6 +319,14 @@ const skillGroups = [
     ],
   ],
   [
+    "Machine Learning & Vision",
+    [
+      logo("PyTorch", "pytorch.svg", 3),
+      glyph("Deep Learning", "layers", 3),
+      glyph("Computer Vision", "eye", 3),
+    ],
+  ],
+  [
     "Autonomous Systems",
     [
       logo("ROS 2", "ros.svg", 4),
@@ -336,6 +382,8 @@ const skillGlyphs = {
   polygon:
     '<path d="M12 3.5 20 9l-3 10H7L4 9z"/><circle cx="12" cy="3.5" r="1.4"/><circle cx="20" cy="9" r="1.4"/><circle cx="17" cy="19" r="1.4"/><circle cx="7" cy="19" r="1.4"/><circle cx="4" cy="9" r="1.4"/>',
   cycle: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/>',
+  layers: '<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="0.8"/>',
 };
 
 function skillIcon({ icon }) {
@@ -352,11 +400,6 @@ function skillIcon({ icon }) {
 // Side projects in progress. Status: "Live", "In progress" or "Planning".
 // Add a `link` to show an "Open the app" button.
 const workbench = [
-  {
-    title: "GTSRB Traffic Sign Classifier",
-    status: "In progress",
-    text: "Classifying German traffic signs from the GTSRB benchmark dataset. It's a well-known problem, and I'm rebuilding it myself to learn how convolutional neural networks (CNNs) and related models work in practice.",
-  },
   {
     title: "Reinforcement Learning Project",
     status: "In progress",
@@ -551,7 +594,7 @@ function renderProjects() {
     .map(
       (project, index) => `
         <button
-          class="project-card reveal"
+          class="project-card reveal${project.featured ? " is-featured" : ""}"
           type="button"
           data-project-index="${index}"
           data-delay="${(index % 3) * 160}ms"
@@ -604,12 +647,28 @@ function renderProjectDetail(project) {
         <h4>Outcome</h4>
         <p>${project.outcome}</p>
       </section>
+      ${
+        project.figure
+          ? `<figure class="project-figure">
+              <img src="${project.figure.src}" alt="${project.figure.caption}" loading="lazy" decoding="async" />
+              <figcaption>${project.figure.caption}</figcaption>
+            </figure>`
+          : ""
+      }
       <section>
         <h4>Stack</h4>
         <div class="timeline-meta">
           ${project.tags.map((tag) => `<span class="pill">${tag}</span>`).join("")}
         </div>
       </section>
+      ${
+        project.link
+          ? `<a class="button ghost project-link" href="${project.link.href}" target="_blank" rel="noreferrer">
+              ${project.link.label}
+              <span aria-hidden="true">↗</span>
+            </a>`
+          : ""
+      }
     </div>
   `;
 }
@@ -1720,7 +1779,7 @@ function initScrambleLabels() {
     const start = performance.now();
 
     const tick = (now) => {
-      const progress = Math.min(1, (now - start) / duration);
+      const progress = Math.min(1, Math.max(0, (now - start) / duration));
       const settled = Math.floor(progress * finalText.length);
       element.textContent = [...finalText]
         .map((char, index) =>
@@ -1833,12 +1892,27 @@ function countUp(element, duration = 1100) {
   element.dataset.final = finalText;
   if (!motionOK()) return;
 
-  const start = performance.now();
+  // Time is measured from the first animation frame, so the count works with any browser clock.
+  let start = null;
   const tick = (now) => {
-    const progress = Math.min(1, (now - start) / duration);
+    if (start === null) start = now;
+    const progress = Math.min(1, Math.max(0, (now - start) / duration));
+    if (progress >= 1) {
+      element.textContent = finalText;
+      return;
+    }
     const eased = 1 - Math.pow(1 - progress, 3);
-    element.textContent = finalText.replace(/\d+/g, (number) => Math.round(Number(number) * eased));
-    if (progress < 1) requestAnimationFrame(tick);
+    // Count whole numbers, keeping their decimals and thousands commas (e.g. 98.19, 1,409).
+    element.textContent = finalText.replace(/\d[\d,]*(?:\.\d+)?/g, (match) => {
+      const decimals = (match.split(".")[1] || "").length;
+      const value = Number(match.replace(/,/g, "")) * eased;
+      return value.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+        useGrouping: match.includes(","),
+      });
+    });
+    requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }

@@ -9,7 +9,7 @@
     />
     <title>Aatiq Ali | Portfolio</title>
     <link rel="preconnect" href="https://images.unsplash.com" />
-    <link rel="stylesheet" href="styles.css?v=20261206-2" />
+    <link rel="stylesheet" href="styles.css?v=20261208-5" />
   </head>
   <body>
     <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
@@ -307,16 +307,25 @@
         <div class="section-heading reveal">
           <p class="eyebrow">05 / Selected Work</p>
           <h2>Work across autonomy, geospatial research, and software.</h2>
-          <p class="section-lede">Select a project to read the case study: the problem, what I did, and what came out of it.</p>
+          <p class="section-lede">Browse by category, then select a project to read the case study: the problem, what I did, and what came out of it.</p>
         </div>
 
-        <div class="project-grid" id="projectGrid"></div>
+        <div class="project-tabs reveal" id="projectTabs" role="tablist" aria-label="Project categories"></div>
 
-        <aside class="workbench reveal" aria-labelledby="workbenchTitle">
+        <div class="project-grid" id="projectGrid" role="tabpanel"></div>
+
+        <div class="project-more-wrap">
+          <button class="button ghost" id="projectMore" type="button" aria-controls="projectGrid" aria-expanded="false" hidden>
+            <span data-more-label>Show more</span>
+            <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+
+        <aside class="workbench reveal" aria-labelledby="workbenchTitle" hidden>
           <div class="workbench-head">
             <p class="highlight-kicker">Currently building</p>
             <h3 id="workbenchTitle">On the workbench</h3>
-            <p>Side projects in progress right now, with more ideas still in planning.</p>
+            <p>Independent projects in progress right now, with more ideas still in planning.</p>
           </div>
           <ul class="workbench-list" id="workbenchList"></ul>
           <p class="workbench-foot"><span aria-hidden="true">+</span> More projects in the planning stage. Check back soon.</p>
@@ -478,7 +487,7 @@
     </div>
 
     <dialog class="project-dialog" id="projectDialog" aria-labelledby="projectDialogTitle">
-      <button class="icon-button project-dialog-close" id="projectDialogClose" type="button" aria-label="Close case study">
+      <button class="icon-button project-dialog-close" id="projectDialogClose" type="button" aria-label="Close details">
         ×
       </button>
       <div id="projectDialogBody"></div>
@@ -506,6 +515,6 @@
       </button>
     </div>
 
-    <script src="script.js?v=20261206-4"></script>
+    <script src="script.js?v=20261208-4"></script>
   </body>
 </html>

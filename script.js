@@ -45,6 +45,7 @@ const education = [
     year: "2026",
     period: "Mar 2024 – Present",
     title: "M.Eng. Autonomous Driving",
+    summary: "Project-based master's in intelligent vehicle systems: perception, sensor fusion, V2X communication, and real-time testing with ROS 2, LiDAR, and NVIDIA Jetson.",
     place: "Hochschule Coburg · Germany",
     grade: "1.8",
     description:
@@ -68,6 +69,7 @@ const education = [
     year: "2023",
     period: "Jul 2019 – Jun 2023",
     title: "B.Tech. Computer Science & Engineering",
+    summary: "Foundation in software engineering, algorithms, and system design, with a blockchain final-year project and a published machine-learning review.",
     place: "APJ Abdul Kalam Technological University · India",
     grade: "1.9",
     description:
@@ -93,6 +95,7 @@ const experience = [
     year: "2026",
     period: "Feb 2026 – Oct 2026",
     title: "Student Research Assistant & Master's Thesis Student",
+    summary: "Prepared geospatial datasets and urban study areas for automated-driving research, and completed my master's thesis on infrastructure sensor placement.",
     place: "German Aerospace Center (DLR) · Stuttgart, Germany",
     description:
       "Prepared geospatial datasets and urban study areas for DLR research projects on infrastructure for automated driving, and completed my master's thesis there.",
@@ -108,6 +111,7 @@ const experience = [
     year: "2022",
     period: "Jan 2022 – Jul 2022",
     title: "Student Developer · Web Application Development",
+    summary: "Built a web-based attendance system with separate portals for professors, students, and parents.",
     place: "Dept. of Computer Science, VKCET · Thiruvananthapuram, India",
     description:
       "Academic project building a web-based Attendance Management System used by three different groups: professors, students, and parents.",
@@ -123,6 +127,7 @@ const experience = [
     year: "2021",
     period: "Jul 2021 – Aug 2021",
     title: "Intern · Mobile Application Development (Flutter)",
+    summary: "Built interactive screens for a prototype mobile app with Flutter, working in a small team under mentor guidance.",
     place: "Fablab · Kochi, India",
     description:
       "Practical internship focused on cross-platform mobile development with Flutter, working in a small team under mentor guidance.",
@@ -139,6 +144,7 @@ const projects = [
   {
     title: "Finding Sensor Positions for Self-Driving Cars",
     category: "Master's Thesis · DLR & Hochschule Coburg",
+    group: "thesis",
     cover: "Thesis",
     featured: true,
     period: "Apr – Oct 2026",
@@ -167,6 +173,7 @@ const projects = [
   {
     title: "Traffic Sign Classifier: From CNN to Real-World Testing",
     category: "Deep Learning · Computer Vision",
+    group: "independent",
     cover: "CNN",
     featured: true,
     period: "2026",
@@ -204,6 +211,7 @@ const projects = [
   {
     title: "Group Start Platooning for Commuters",
     category: "M.Eng. Key Project",
+    group: "masters",
     cover: "Fleet",
     period: "Hochschule Coburg",
     hue: 6,
@@ -223,6 +231,7 @@ const projects = [
   {
     title: "Traffic Light Responder",
     category: "V2X Communication",
+    group: "masters",
     cover: "V2X",
     period: "ROS 2",
     hue: 348,
@@ -242,6 +251,7 @@ const projects = [
   {
     title: "Obstacle Detection using LiDAR",
     category: "Perception",
+    group: "masters",
     cover: "LiDAR",
     period: "ROS 2",
     hue: 0,
@@ -261,6 +271,7 @@ const projects = [
   {
     title: "Robot State Machine",
     category: "Robotics Software",
+    group: "masters",
     cover: "FSM",
     period: "ROS 2",
     hue: 352,
@@ -280,6 +291,7 @@ const projects = [
   {
     title: "Blockchain Medical Records",
     category: "B.Tech. Final Project",
+    group: "bachelors",
     cover: "Ledger",
     period: "2023",
     hue: 10,
@@ -557,66 +569,218 @@ function initTheme() {
   });
 }
 
+// Tags shown on a compact timeline card; the rest appear in the detail popup.
+const timelineTagLimit = 4;
+
+// Compact card: title, place, one-line summary, a few tags, and a "View details" button.
 function renderTimeline(target, items) {
+  const kind = target === "#educationTimeline" ? "education" : "experience";
   qs(target).innerHTML = items
-    .map(
-      (item) => `
+    .map((item, index) => {
+      const extraTags = item.tags.length - timelineTagLimit;
+      return `
         <article class="timeline-item reveal">
           <div class="timeline-year">
             ${item.year}
             ${item.period ? `<small>${item.period}</small>` : ""}
           </div>
           <span class="timeline-dot" aria-hidden="true"></span>
-          <div class="timeline-card">
+          <div class="timeline-card is-compact" data-timeline-kind="${kind}" data-timeline-index="${index}">
             <div class="timeline-card-head">
               <h3>${item.title}</h3>
               ${item.grade ? `<span class="grade-badge" title="German grading scale (1.0 = best)">Grade ${item.grade}</span>` : ""}
             </div>
             <p><strong>${item.place}</strong></p>
-            <p>${item.description}</p>
-            ${
-              item.highlights
-                ? `<ul class="timeline-highlights">${item.highlights.map((point) => `<li>${point}</li>`).join("")}</ul>`
-                : ""
-            }
-            <div class="timeline-meta">
-              ${item.tags.map((tag) => `<span class="pill">${tag}</span>`).join("")}
+            <p class="timeline-summary">${item.summary || item.description}</p>
+            <div class="timeline-card-foot">
+              <div class="timeline-meta">
+                ${item.tags
+                  .slice(0, timelineTagLimit)
+                  .map((tag) => `<span class="pill">${tag}</span>`)
+                  .join("")}
+                ${extraTags > 0 ? `<span class="pill pill-more">+${extraTags}</span>` : ""}
+              </div>
+              <button class="timeline-open" type="button" aria-label="View details: ${item.title}">
+                View details
+                <span aria-hidden="true">→</span>
+              </button>
             </div>
           </div>
         </article>
-      `,
-    )
+      `;
+    })
     .join("");
 }
 
-function renderProjects() {
-  qs("#projectGrid").innerHTML = projects
+// Full detail for one education or experience entry, shown in the popup.
+function renderTimelineDetail(item, kind) {
+  return `
+    <header class="project-dialog-hero" style="--hue: 356">
+      <p class="eyebrow">${kind === "education" ? "Education" : "Experience"} · ${item.period || item.year}</p>
+      <h3 id="projectDialogTitle">${item.title}</h3>
+      <p>${item.place}</p>
+      ${item.grade ? `<span class="grade-badge dialog-grade">Grade ${item.grade} · German scale, 1.0 = best</span>` : ""}
+    </header>
+    <div class="project-dialog-body">
+      <section>
+        <h4>Overview</h4>
+        <p>${item.description}</p>
+      </section>
+      ${
+        item.highlights
+          ? `<section>
+              <h4>${kind === "education" ? "Highlights" : "What I did"}</h4>
+              <ul class="timeline-highlights">${item.highlights.map((point) => `<li>${point}</li>`).join("")}</ul>
+            </section>`
+          : ""
+      }
+      <section>
+        <h4>${kind === "education" ? "Subjects & skills" : "Tools & skills"}</h4>
+        <div class="timeline-meta">
+          ${item.tags.map((tag) => `<span class="pill">${tag}</span>`).join("")}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+// ---------- Project groups ----------
+// Each project's `group` decides which tab it appears under.
+// The workbench (projects in progress) shows under the "independent" tab.
+const projectGroups = [
+  { id: "thesis", label: "Master's Thesis" },
+  { id: "masters", label: "Master's Projects" },
+  { id: "bachelors", label: "Bachelor's Projects" },
+  { id: "independent", label: "Independent Projects" },
+];
+
+// Projects shown per tab before "Show more" appears.
+const projectsPerPage = 6;
+
+const projectState = { group: projectGroups[0].id, expanded: false };
+
+const groupCount = (groupId) =>
+  projects.filter((project) => project.group === groupId).length +
+  (groupId === "independent" ? workbench.length : 0);
+
+function projectCard(project, index, position, firstRender) {
+  return `
+    <button
+      class="project-card ${firstRender ? "reveal" : "is-entering"}"
+      type="button"
+      data-project-index="${index}"
+      ${firstRender ? `data-delay="${(position % 3) * 160}ms"` : ""}
+      aria-label="Open case study: ${project.title}"
+      style="--hue: ${project.hue}; --d: ${position}"
+    >
+      <span class="project-cover" aria-hidden="true">
+        <span class="project-cover-label">${project.cover}</span>
+      </span>
+      <span class="project-number" aria-hidden="true">${String(position + 1).padStart(2, "0")}</span>
+      <span class="project-content">
+        <span class="project-category">${project.category}</span>
+        <span class="project-title">${project.title}</span>
+        <span class="project-card-summary">${project.summary}</span>
+        <span class="project-open">
+          View case study
+          <span aria-hidden="true">→</span>
+        </span>
+      </span>
+    </button>
+  `;
+}
+
+function renderProjects(firstRender = false) {
+  const grid = qs("#projectGrid");
+  const inGroup = projects
+    .map((project, index) => ({ project, index }))
+    .filter(({ project }) => project.group === projectState.group);
+  const visible = projectState.expanded ? inGroup : inGroup.slice(0, projectsPerPage);
+
+  // Fewer cards get wider columns, so a group never leaves an awkward gap.
+  const count = visible.length;
+  grid.dataset.cols = count <= 1 ? 1 : count === 2 || count === 4 ? 2 : 3;
+  grid.innerHTML = visible
+    .map(({ project, index }, position) => projectCard(project, index, position, firstRender))
+    .join("");
+
+  if (!firstRender) qsa(".project-card", grid).forEach(bindProjectTilt);
+
+  const more = qs("#projectMore");
+  if (more) {
+    const hiddenCount = inGroup.length - projectsPerPage;
+    more.hidden = hiddenCount <= 0;
+    qs("[data-more-label]", more).textContent = projectState.expanded
+      ? "Show fewer projects"
+      : `Show ${hiddenCount} more`;
+    more.setAttribute("aria-expanded", String(projectState.expanded));
+  }
+
+  const workbenchBox = qs(".workbench");
+  if (workbenchBox) workbenchBox.hidden = projectState.group !== "independent";
+}
+
+function initProjects() {
+  const tabs = qs("#projectTabs");
+
+  tabs.innerHTML = projectGroups
     .map(
-      (project, index) => `
+      (group) => `
         <button
-          class="project-card reveal${project.featured ? " is-featured" : ""}"
+          class="project-tab"
           type="button"
-          data-project-index="${index}"
-          data-delay="${(index % 3) * 160}ms"
-          aria-label="Open case study: ${project.title}"
-          style="--hue: ${project.hue}"
+          role="tab"
+          id="tab-${group.id}"
+          data-group="${group.id}"
+          aria-controls="projectGrid"
+          aria-selected="${group.id === projectState.group}"
+          tabindex="${group.id === projectState.group ? 0 : -1}"
         >
-          <span class="project-cover" aria-hidden="true">
-            <span class="project-cover-label">${project.cover}</span>
-          </span>
-          <span class="project-number" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
-          <span class="project-content">
-            <span class="project-category">${project.category}</span>
-            <span class="project-title">${project.title}</span>
-            <span class="project-open">
-              View case study
-              <span aria-hidden="true">→</span>
-            </span>
-          </span>
+          ${group.label}
+          <span class="project-tab-count">${groupCount(group.id)}</span>
         </button>
       `,
     )
     .join("");
+
+  const select = (button, focus = false) => {
+    if (!button || button.dataset.group === projectState.group) return;
+    qsa(".project-tab", tabs).forEach((tab) => {
+      const active = tab === button;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    if (focus) button.focus();
+    projectState.group = button.dataset.group;
+    projectState.expanded = false;
+    qs("#projectGrid").setAttribute("aria-labelledby", button.id);
+    renderProjects();
+  };
+
+  tabs.addEventListener("click", (event) => select(event.target.closest(".project-tab")));
+
+  // Arrow keys move between tabs, as screen-reader users expect.
+  tabs.addEventListener("keydown", (event) => {
+    const all = qsa(".project-tab", tabs);
+    const current = all.indexOf(document.activeElement);
+    if (current < 0) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (step) {
+      event.preventDefault();
+      select(all[(current + step + all.length) % all.length], true);
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      select(all[event.key === "Home" ? 0 : all.length - 1], true);
+    }
+  });
+
+  qs("#projectMore")?.addEventListener("click", () => {
+    projectState.expanded = !projectState.expanded;
+    renderProjects();
+  });
+
+  qs("#projectGrid").setAttribute("aria-labelledby", `tab-${projectState.group}`);
+  renderProjects(true);
 }
 
 function renderProjectDetail(project) {
@@ -680,13 +844,30 @@ function initProjectDialog() {
 
   const close = () => dialog.close();
 
-  qsa("[data-project-index]").forEach((card) => {
-    card.addEventListener("click", () => {
-      body.innerHTML = renderProjectDetail(projects[Number(card.dataset.projectIndex)]);
-      dialog.showModal();
-      qsa(".project-stats dt", dialog).forEach((stat) => countUp(stat));
-      document.body.classList.add("dialog-open");
-      dialog.scrollTop = 0;
+  const footer = qs(".project-dialog-footer", dialog);
+  const open = (html, isProject) => {
+    body.innerHTML = html;
+    footer.hidden = !isProject;
+    dialog.showModal();
+    qsa(".project-stats dt", dialog).forEach((stat) => countUp(stat));
+    document.body.classList.add("dialog-open");
+    dialog.scrollTop = 0;
+  };
+
+  // One listener on the grid, so cards drawn after a tab switch work too.
+  qs("#projectGrid").addEventListener("click", (event) => {
+    const card = event.target.closest("[data-project-index]");
+    if (!card) return;
+    open(renderProjectDetail(projects[Number(card.dataset.projectIndex)]), true);
+  });
+
+  // Education and experience cards open their full details the same way.
+  qsa(".timeline").forEach((timeline) => {
+    timeline.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-timeline-index]");
+      if (!card) return;
+      const items = card.dataset.timelineKind === "education" ? education : experience;
+      open(renderTimelineDetail(items[Number(card.dataset.timelineIndex)], card.dataset.timelineKind), false);
     });
   });
 
@@ -1820,25 +2001,30 @@ function initHeroScroll() {
 }
 
 // 3D tilt on project cards and a soft cursor spotlight on surface cards.
+// 3D tilt + light on one project card (also used after a tab switch redraws the cards).
+function bindProjectTilt(card) {
+  if (!motionOK() || !finePointer()) return;
+
+  card.addEventListener("pointerenter", () => {
+    card.style.transition = "rotate 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease, transform 700ms ease";
+  });
+  card.addEventListener("pointermove", (event) => {
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.rotate = `${-y} ${x} 0 ${Math.hypot(x, y) * 14}deg`;
+    card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+    card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.rotate = "";
+  });
+}
+
 function initCardMotion() {
   if (!motionOK() || !finePointer()) return;
 
-  qsa(".project-card").forEach((card) => {
-    card.addEventListener("pointerenter", () => {
-      card.style.transition = "rotate 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease, transform 700ms ease";
-    });
-    card.addEventListener("pointermove", (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.style.rotate = `${-y} ${x} 0 ${Math.hypot(x, y) * 14}deg`;
-      card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-      card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
-    });
-    card.addEventListener("pointerleave", () => {
-      card.style.rotate = "";
-    });
-  });
+  qsa(".project-card").forEach(bindProjectTilt);
 
   qsa(".timeline-card, .skill-group, .highlight-card, .workbench").forEach((surface) => {
     surface.classList.add("spotlight");
@@ -1921,7 +2107,7 @@ function boot() {
   initTheme();
   renderTimeline("#educationTimeline", education);
   renderTimeline("#experienceTimeline", experience);
-  renderProjects();
+  initProjects();
   renderWorkbench();
   renderSkills();
   renderHighlights();

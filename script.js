@@ -209,6 +209,34 @@ const projects = [
     tags: ["PyTorch", "CNN", "ResNet18", "Transfer Learning", "Grad-CAM", "Computer Vision"],
   },
   {
+    title: "Family Ledger: Shared Expense Tracker",
+    category: "Web App · Personal Finance",
+    group: "independent",
+    cover: "Bills",
+    period: "2026",
+    hue: 352,
+    summary:
+      "A shared expense tracker for family projects like building a house: log every cost with its bill attached, sorted into categories automatically, and export statements as PDF or Excel.",
+    stats: [
+      ["24", "expense categories, detected from the expense name"],
+      ["16", "currencies, set per project"],
+      ["3", "export formats: PDF statement, Excel, and single-expense PDF"],
+    ],
+    problem:
+      "Building or renovating a house means hundreds of payments made by different family members: cement, labour, electricity, tiles. Receipts end up scattered across chats and pockets, and nobody has a clear view of the real total.",
+    approach: [
+      "Organised spending into projects (a house, a renovation, monthly bills), each with its own location, start date, and currency.",
+      "Made projects either shared or private: the owner invites family members, who can then add expenses and follow the running total.",
+      "Built automatic categorisation from the expense name (\"Cement 50 bags\" becomes Construction) across 24 colour-coded categories, plus custom categories with their own colour.",
+      "Let every expense carry its bills and photos as PDF or image attachments, with drag-and-drop upload.",
+      "Grouped expenses by month with monthly subtotals and an overall total for each project.",
+      "Added exports: a PDF statement with totals by category and month, an Excel workbook, and a single-expense PDF that includes the bill photos.",
+    ],
+    outcome:
+      "A working, mobile-first app with light and dark themes that keeps every family expense and its bill in one place, with statements ready to share. It runs as a Claude artifact, using its shared database, sign-in, and file storage. I'm continuing to add features I want to use.",
+    tags: ["JavaScript", "HTML & CSS", "Claude Artifacts", "jsPDF", "SheetJS", "Mobile-first UI"],
+  },
+  {
     title: "Group Start Platooning for Commuters",
     category: "M.Eng. Key Project",
     group: "masters",
@@ -413,20 +441,14 @@ function skillIcon({ icon }) {
 // Add a `link` to show an "Open the app" button.
 const workbench = [
   {
-    title: "Reinforcement Learning Project",
-    status: "In progress",
-    text: "Exploring reinforcement learning: agents that learn to make decisions through trial, error, and reward.",
+    title: "Path Planning",
+    status: "Planning",
+    text: "Exploring how autonomous vehicles and robots find safe, efficient routes from start to goal, from classic search algorithms to planning around obstacles.",
   },
   {
     title: "Dashcam Road Data",
     status: "Planning",
     text: "Working with road footage I've recorded on a dashcam, to find out what real-world driving data can reveal.",
-  },
-  {
-    title: "Family Ledger App",
-    status: "Live",
-    text: "An expense tracker for my family, built around features I designed myself and published as a Claude artifact.",
-    link: "",
   },
 ];
 
